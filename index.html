@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>兩房兩廳平房｜互動立體展示（示意）</title>
-<meta name="description" content="用手指或滑鼠旋轉、放大，可以開關燈、開關門、切換白天晚上、顯示各房間尺寸。示意模型，非施工圖。">
+<meta name="description" content="按鍵走路、手指滑動轉方向，可以走進屋內開燈、開門，也能顯示各房間尺寸。示意模型，非施工圖。">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="兩房兩廳平房｜互動立體展示（示意）">
-<meta property="og:description" content="用手指或滑鼠旋轉、放大，可以開關燈、開關門、切換白天晚上、顯示各房間尺寸。示意模型，非施工圖。">
+<meta property="og:description" content="按鍵走路、手指滑動轉方向，可以走進屋內開燈、開門，也能顯示各房間尺寸。示意模型，非施工圖。">
 <link rel="icon" href="data:,">
 <style>
   :root { --bg:#faf6ea; --ink:#111; --red:#c1121f; }
@@ -17,19 +17,22 @@
   #app { display:flex; height:100vh; height:100dvh; }
   #view { position:relative; flex:1; min-width:0; touch-action:none; }
   #view canvas { display:block; touch-action:none; }
-  #panel { width:320px; overflow-y:auto; padding:12px 14px 24px; border-left:3px solid var(--ink); background:var(--bg); }
+  #panel { display:none; width:320px; overflow-y:auto; padding:12px 14px 24px; border-left:3px solid var(--ink); background:var(--bg); }
+  body.menuOpen #panel { display:block; }
   h1 { font-size:24px; font-weight:900; margin-bottom:4px; }
   h2 { font-size:19px; font-weight:900; margin:16px 0 8px; border-left:6px solid var(--red); padding-left:8px; }
   #hint { font-size:15px; font-weight:700; line-height:1.5; margin-bottom:10px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .one { display:grid; gap:8px; }
-  button { min-height:46px; padding:6px 8px; font:800 17px/1.35 inherit; font-family:inherit; color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:10px; cursor:pointer; touch-action:manipulation; }
-  button.on { background:var(--red); border-color:var(--red); color:#fff; }
-  button.wide { width:100%; min-height:62px; border:3px solid var(--red); font-size:18px; }
-  button.wide b { color:var(--red); font-size:20px; }
-  button.act { border-color:var(--red); color:var(--red); }
+  button { min-height:52px; padding:6px 10px; font-weight:900; font-size:18px; line-height:1.3; font-family:inherit; color:var(--ink); background:var(--bg); border:3px solid var(--red); border-radius:12px; cursor:pointer; touch-action:manipulation; }
+  button.on { background:#ffe9a6; border-width:5px; }
   button:focus-visible { outline:4px solid var(--red); outline-offset:2px; }
-  #note { position:absolute; left:8px; bottom:6px; max-width:calc(100% - 16px); z-index:3; font-size:13px; font-weight:700; line-height:1.4; background:rgba(250,246,234,.92); padding:2px 8px; border-radius:6px; pointer-events:none; }
+  #bottom { position:absolute; left:0; right:0; bottom:0; z-index:3; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 8px 6px; pointer-events:none; }
+  #homeUI { display:flex; gap:12px; align-items:center; justify-content:center; width:100%; }
+  #homeUI button { pointer-events:auto; white-space:nowrap; }
+  #enter { min-height:76px; flex:0 1 300px; font-size:30px; border-width:5px; }
+  #homeUI .more { min-height:64px; }
+  #note { text-align:center; font-size:13px; font-weight:700; line-height:1.4; background:rgba(250,246,234,.92); padding:2px 8px; border-radius:6px; }
   #note a { display:block; font-size:11px; color:var(--ink); pointer-events:auto; }
   #dim { margin-top:8px; }
   #dims { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
@@ -46,10 +49,24 @@
   #msg { position:absolute; left:50%; top:10px; transform:translateX(-50%); background:var(--bg); border:3px solid var(--red); border-radius:10px; padding:6px 16px; font-size:20px; font-weight:900; white-space:nowrap; pointer-events:none; }
   #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:30px; font-weight:900; color:var(--red); background:var(--bg); }
   [hidden] { display:none !important; }
+  #walkUI { position:absolute; inset:0; z-index:4; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  #walkUI button { pointer-events:auto; touch-action:none; -webkit-tap-highlight-color:transparent; }
+  #topbar { position:absolute; left:8px; right:8px; top:8px; display:flex; justify-content:space-between; gap:10px; }
+  #topbar button { min-height:60px; font-size:20px; }
+  #pad { position:absolute; left:10px; bottom:12px; display:grid; grid-template-columns:repeat(3,76px); grid-template-rows:repeat(3,76px); gap:6px; }
+  #pad button { padding:0; font-size:20px; line-height:1.15; background:rgba(250,246,234,.86); border-width:4px; border-radius:18px; }
+  #pad button span { display:block; font-size:22px; }
+  #pad button.down { background:var(--ink); color:#fff; }
+  .pf { grid-area:1/2; } .pl { grid-area:2/1; } .pr { grid-area:2/3; } .pb { grid-area:3/2; }
+  #act { position:absolute; right:10px; bottom:82px; width:108px; height:108px; border-radius:50%; font-size:26px; border-width:6px; box-shadow:0 0 0 3px var(--bg); }
+  #block { position:absolute; left:50%; top:34%; transform:translate(-50%,-50%); width:max-content; max-width:94%; text-align:center; background:var(--bg); border:5px solid var(--red); border-radius:14px; padding:10px 20px; font-size:28px; font-weight:900; line-height:1.4; z-index:5; pointer-events:none; }
+  #card { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(92%,460px); z-index:6; background:var(--bg); border:6px solid var(--red); border-radius:18px; padding:20px 12px 16px; text-align:center; }
+  #card p { font-size:24px; font-weight:900; line-height:1.7; }
+  #ok { margin-top:12px; width:70%; min-height:68px; font-size:26px; }
+  body.walking .dim.legend { top:76px; }
   @media (max-width:800px) {
     #app { flex-direction:column; }
-    #view { flex:none; height:56vh; height:56dvh; }
-    body.dimOn #view { height:68vh; height:68dvh; }
+    #view { min-height:0; }
     .dim { line-height:1.15; }
     .dim.num { font-size:14px; padding:0 2px; }
     .dim.opening { font-size:12px; }
@@ -58,7 +75,12 @@
     .dim.legend { font-size:10px; padding:2px 5px; }
     #note { font-size:12px; }
     #note a { font-size:10px; }
-    #panel { width:100%; flex:1; border-left:0; border-top:3px solid var(--ink); }
+    #panel { width:100%; flex:none; height:50%; border-left:0; border-top:3px solid var(--ink); }
+    #enter { font-size:28px; }
+  }
+  @media (max-width:374px) {
+    #pad { grid-template-columns:repeat(3,70px); grid-template-rows:repeat(3,70px); gap:4px; left:8px; }
+    #act { right:6px; }
   }
 </style>
 </head>
@@ -67,13 +89,27 @@
   <main id="view">
     <div id="loading">載入中 0%</div>
     <div id="msg" hidden></div>
+    <div id="walkUI" hidden>
+      <div id="topbar"><button id="toTop">回到上面看</button><button class="more">更多功能</button></div>
+      <div id="pad">
+        <button data-k="f" class="pf"><span>▲</span>前進</button>
+        <button data-k="l" class="pl"><span>↶</span>左轉</button>
+        <button data-k="r" class="pr"><span>↷</span>右轉</button>
+        <button data-k="b" class="pb"><span>▼</span>後退</button>
+      </div>
+      <button id="act" hidden></button>
+    </div>
+    <div id="block" hidden></div>
+    <div id="card" hidden><p>按鍵＝走路</p><p>手指在畫面上滑＝轉方向看</p><button id="ok">知道了</button></div>
     <div id="dims" hidden><svg id="dimLines"></svg></div>
-    <div id="note">示意模型，非施工圖<a href="https://commons.wikimedia.org/wiki/File:2_bhk_Bungalow_floor_plan.jpg" target="_blank" rel="noopener">平面配置參考：Jithurad4539《2 bhk Bungalow floor plan》，維基共享資源，CC BY-SA 4.0</a></div>
+    <div id="bottom">
+      <div id="homeUI"><button id="enter">走進屋內</button><button class="more">更多功能</button></div>
+      <div id="note">示意模型，非施工圖<a href="https://commons.wikimedia.org/wiki/File:2_bhk_Bungalow_floor_plan.jpg" target="_blank" rel="noopener">平面配置參考：Jithurad4539《2 bhk Bungalow floor plan》，維基共享資源，CC BY-SA 4.0</a></div>
+    </div>
   </main>
   <aside id="panel">
     <h1>房子互動版</h1>
     <div id="hint"></div>
-    <div id="mode" class="one"></div>
     <div id="dim" class="one"></div>
     <div id="jumpBox" hidden><h2>跳到房間</h2><div id="jump" class="grid"></div></div>
     <h2>白天晚上</h2>
