@@ -1,1 +1,1 @@
-window.__PARTS=15;window.__SIZE=11077636;
+window.__PARTS=11;window.__SIZE=8079372;
