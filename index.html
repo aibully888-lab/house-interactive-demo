@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>兩房兩廳平房｜互動立體展示（示意）</title>
-<meta name="description" content="按鍵走路、手指滑動轉方向，可以走進屋內開燈、開門，也能顯示各房間尺寸。示意模型，非施工圖。">
+<meta name="description" content="右下角圓鈕走路、手指滑動轉方向，可以走進屋內開燈、開門、放大縮小。示意模型，非施工圖。">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="兩房兩廳平房｜互動立體展示（示意）">
-<meta property="og:description" content="按鍵走路、手指滑動轉方向，可以走進屋內開燈、開門，也能顯示各房間尺寸。示意模型，非施工圖。">
+<meta property="og:description" content="右下角圓鈕走路、手指滑動轉方向，可以走進屋內開燈、開門、放大縮小。示意模型，非施工圖。">
 <link rel="icon" href="data:,">
 <style>
   :root { --bg:#faf6ea; --ink:#111; --red:#c1121f; }
@@ -53,17 +53,21 @@
   #walkUI button { pointer-events:auto; touch-action:none; -webkit-tap-highlight-color:transparent; }
   #topbar { position:absolute; left:8px; right:8px; top:8px; display:flex; justify-content:space-between; gap:10px; }
   #topbar button { min-height:60px; font-size:20px; }
-  #pad { position:absolute; left:10px; bottom:12px; display:grid; grid-template-columns:repeat(3,76px); grid-template-rows:repeat(3,76px); gap:6px; }
-  #pad button { padding:0; font-size:20px; line-height:1.15; background:rgba(250,246,234,.86); border-width:4px; border-radius:18px; }
-  #pad button span { display:block; font-size:22px; }
-  #pad button.down { background:var(--ink); color:#fff; }
-  .pf { grid-area:1/2; } .pl { grid-area:2/1; } .pr { grid-area:2/3; } .pb { grid-area:3/2; }
-  #act { position:absolute; right:10px; bottom:82px; width:108px; height:108px; border-radius:50%; font-size:26px; border-width:6px; box-shadow:0 0 0 3px var(--bg); }
+  #stick { --size:clamp(76px,21vmin,94px); position:absolute; left:calc(100% - 80px); top:calc(100% - 96px); width:var(--size); height:var(--size); transform:translate(-50%,-50%); border:2px solid #f7fdff; border-radius:50%; background:radial-gradient(circle,#0d2b4973 0 29%,#7dc7f38f 30% 33%,transparent 34%),linear-gradient(#2e6285b8,#132e4cc9); box-shadow:0 0 0 1.5px #142d46d9,0 3px 5px #112e4f55,inset 0 1px 1px #c4efffb0; opacity:.82; }
+  #stick.live { opacity:1; }
+  #stick i { position:absolute; inset:0; transform:rotate(var(--angle,0deg)); filter:drop-shadow(0 1px 1px #0d263f); }
+  #stick i::before { content:""; position:absolute; width:20%; height:13%; top:6%; left:40%; background:#fff; clip-path:polygon(50% 0,100% 78%,88% 100%,50% 74%,12% 100%,0 78%); }
+  #thumb { position:absolute; left:28%; top:28%; width:44%; height:44%; border-radius:50%; border:1.5px solid #fff6c7; display:grid; place-items:center; color:#6a3509; background:radial-gradient(ellipse at 43% 25%,#fff6b0,#ffcf48 56%,#fc9428 94%); box-shadow:0 0 0 1.5px #542e12,0 2.5px 0 #984a0e,0 4px 5px #06193285,inset 0 1px 1px #fffeb5; }
+  #thumb svg { width:76%; height:76%; }
+  #zoom { position:absolute; right:8px; top:30%; z-index:4; display:flex; flex-direction:column; gap:14px; }
+  #zoom button { width:52px; min-height:52px; padding:0; font-size:34px; line-height:1; touch-action:manipulation; }
+  #act { position:absolute; right:26px; bottom:168px; width:108px; height:108px; border-radius:50%; font-size:26px; border-width:6px; box-shadow:0 0 0 3px var(--bg); }
   #block { position:absolute; left:50%; top:34%; transform:translate(-50%,-50%); width:max-content; max-width:94%; text-align:center; background:var(--bg); border:5px solid var(--red); border-radius:14px; padding:10px 20px; font-size:28px; font-weight:900; line-height:1.4; z-index:5; pointer-events:none; }
   #card { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(92%,460px); z-index:6; background:var(--bg); border:6px solid var(--red); border-radius:18px; padding:20px 12px 16px; text-align:center; }
   #card p { font-size:24px; font-weight:900; line-height:1.7; }
   #ok { margin-top:12px; width:70%; min-height:68px; font-size:26px; }
   body.walking .dim.legend { top:76px; }
+  body.walking.menuOpen #zoom, body.walking.menuOpen #act { display:none; }
   @media (max-width:800px) {
     #app { flex-direction:column; }
     #view { min-height:0; }
@@ -79,8 +83,7 @@
     #enter { font-size:28px; }
   }
   @media (max-width:374px) {
-    #pad { grid-template-columns:repeat(3,70px); grid-template-rows:repeat(3,70px); gap:4px; left:8px; }
-    #act { right:6px; }
+    #card p { font-size:21px; }
   }
 </style>
 </head>
@@ -91,16 +94,15 @@
     <div id="msg" hidden></div>
     <div id="walkUI" hidden>
       <div id="topbar"><button id="toTop">回到上面看</button><button class="more">更多功能</button></div>
-      <div id="pad">
-        <button data-k="f" class="pf"><span>▲</span>前進</button>
-        <button data-k="l" class="pl"><span>↶</span>左轉</button>
-        <button data-k="r" class="pr"><span>↷</span>右轉</button>
-        <button data-k="b" class="pb"><span>▼</span>後退</button>
+      <div id="stick" role="img" aria-label="走路圓鈕">
+        <i></i><i style="--angle:90deg"></i><i style="--angle:180deg"></i><i style="--angle:270deg"></i>
+        <div id="thumb"><svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="19" rx="4.4" ry="6" transform="rotate(-24 8 19)"/><ellipse cx="17" cy="11" rx="4.4" ry="6.2" transform="rotate(-9 17 11)"/><ellipse cx="27" cy="11" rx="4.4" ry="6.2" transform="rotate(9 27 11)"/><ellipse cx="36" cy="19" rx="4.4" ry="6" transform="rotate(24 36 19)"/><path d="M10 32Q16 20 22 20Q28 20 34 32Q37 42 26 39Q22 37 18 39Q7 42 10 32Z"/></svg></div>
       </div>
       <button id="act" hidden></button>
     </div>
+    <div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">−</button></div>
     <div id="block" hidden></div>
-    <div id="card" hidden><p>按鍵＝走路</p><p>手指在畫面上滑＝轉方向看</p><button id="ok">知道了</button></div>
+    <div id="card" hidden><p>右下角圓鈕＝走路</p><p>手指在畫面上滑＝轉方向看</p><p>兩指開合＝放大縮小</p><button id="ok">知道了</button></div>
     <div id="dims" hidden><svg id="dimLines"></svg></div>
     <div id="bottom">
       <div id="homeUI"><button id="enter">走進屋內</button><button class="more">更多功能</button></div>
