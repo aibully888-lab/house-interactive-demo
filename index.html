@@ -59,15 +59,13 @@
   #stick i::before { content:""; position:absolute; width:20%; height:13%; top:6%; left:40%; background:#fff; clip-path:polygon(50% 0,100% 78%,88% 100%,50% 74%,12% 100%,0 78%); }
   #thumb { position:absolute; left:28%; top:28%; width:44%; height:44%; border-radius:50%; border:1.5px solid #fff6c7; display:grid; place-items:center; color:#6a3509; background:radial-gradient(ellipse at 43% 25%,#fff6b0,#ffcf48 56%,#fc9428 94%); box-shadow:0 0 0 1.5px #542e12,0 2.5px 0 #984a0e,0 4px 5px #06193285,inset 0 1px 1px #fffeb5; }
   #thumb svg { width:76%; height:76%; }
-  #zoom { position:absolute; right:8px; top:30%; z-index:4; display:flex; flex-direction:column; gap:14px; }
-  #zoom button { width:52px; min-height:52px; padding:0; font-size:34px; line-height:1; touch-action:manipulation; }
   #act { position:absolute; right:26px; bottom:168px; width:108px; height:108px; border-radius:50%; font-size:26px; border-width:6px; box-shadow:0 0 0 3px var(--bg); }
   #block { position:absolute; left:50%; top:34%; transform:translate(-50%,-50%); width:max-content; max-width:94%; text-align:center; background:var(--bg); border:5px solid var(--red); border-radius:14px; padding:10px 20px; font-size:28px; font-weight:900; line-height:1.4; z-index:5; pointer-events:none; }
   #card { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(92%,460px); z-index:6; background:var(--bg); border:6px solid var(--red); border-radius:18px; padding:20px 12px 16px; text-align:center; }
   #card p { font-size:24px; font-weight:900; line-height:1.7; }
   #ok { margin-top:12px; width:70%; min-height:68px; font-size:26px; }
   body.walking .dim.legend { top:76px; }
-  body.walking.menuOpen #zoom, body.walking.menuOpen #act { display:none; }
+  body.walking.menuOpen #act { display:none; }
   @media (max-width:800px) {
     #app { flex-direction:column; }
     #view { min-height:0; }
@@ -100,13 +98,12 @@
       </div>
       <button id="act" hidden></button>
     </div>
-    <div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">−</button></div>
     <div id="block" hidden></div>
     <div id="card" hidden><p>右下角圓鈕＝走路</p><p>手指在畫面上滑＝轉方向看</p><p>兩指開合＝放大縮小</p><button id="ok">知道了</button></div>
     <div id="dims" hidden><svg id="dimLines"></svg></div>
     <div id="bottom">
       <div id="homeUI"><button id="enter">走進屋內</button><button class="more">更多功能</button></div>
-      <div id="note">示意模型，非施工圖<a href="https://commons.wikimedia.org/wiki/File:2_bhk_Bungalow_floor_plan.jpg" target="_blank" rel="noopener">平面配置參考：Jithurad4539《2 bhk Bungalow floor plan》，維基共享資源，CC BY-SA 4.0</a></div>
+      <div id="note">示意模型，非施工圖<a href="https://commons.wikimedia.org/wiki/File:2_bhk_Bungalow_floor_plan.jpg" target="_blank" rel="noopener">平面配置參考：Jithurad4539《2 bhk Bungalow floor plan》，維基共享資源，CC BY-SA 4.0；衛浴與書房已依示意需要調整</a></div>
     </div>
   </main>
   <aside id="panel">
